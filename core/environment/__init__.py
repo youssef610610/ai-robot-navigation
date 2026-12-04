@@ -1,3 +1,6 @@
+import math
+from numbers import Real
+
 from core.types import Position
 
 Grid = list[list[int]]
@@ -15,12 +18,51 @@ def validate_grid(grid: Grid) -> None:
     if any(len(row) != cols for row in grid):
         raise ValueError("Grid must be rectangular")
 
-    if any(cell not in (0, 1) for row in grid for cell in row):
+    if any(
+        type(cell) is not int or cell not in (0, 1)
+        for row in grid
+        for cell in row
+    ):
         raise ValueError("Grid cells must be 0 or 1")
 
 
+def validate_cost_map(grid: Grid, cost_map: list[list[Real]]) -> None:
+    validate_grid(grid)
+
+    if not isinstance(cost_map, list) or not cost_map:
+        raise ValueError("Cost map cannot be empty")
+
+    if len(cost_map) != len(grid):
+        raise ValueError("Cost map must have the same dimensions as grid")
+
+    if any(not isinstance(row, list) for row in cost_map):
+        raise ValueError("Cost map rows must be lists")
+
+    if any(
+        len(row) != len(grid[index])
+        for index, row in enumerate(cost_map)
+    ):
+        raise ValueError("Cost map must have the same dimensions as grid")
+
+    for row in cost_map:
+        for cost in row:
+            if (
+                isinstance(cost, bool)
+                or not isinstance(cost, Real)
+                or not math.isfinite(cost)
+                or cost < 0
+            ):
+                raise ValueError("Costs must be finite non-negative numbers")
+
+
 def is_valid_position(position: Position, grid: Grid) -> bool:
+    if not isinstance(position, tuple) or len(position) != 2:
+        return False
+
     row, col = position
+
+    if type(row) is not int or type(col) is not int:
+        return False
 
     return (
         0 <= row < len(grid)
@@ -51,6 +93,9 @@ def validate_start_goal(
 
 
 def get_neighbors(position: Position, grid: Grid) -> list[Position]:
+    if not is_free_position(position, grid):
+        raise ValueError("Current position is invalid or blocked")
+
     row, col = position
 
     directions = [
@@ -95,6 +140,11 @@ def move_robot(
     new_position: Position,
     grid: Grid
 ) -> Position:
+
+    validate_grid(grid)
+
+    if not is_free_position(current_position, grid):
+        raise ValueError("Current position is invalid or blocked")
 
     if not is_free_position(new_position, grid):
         raise ValueError("Cannot move to an invalid or blocked position")
