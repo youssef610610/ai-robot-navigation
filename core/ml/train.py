@@ -20,23 +20,31 @@ rng = np.random.default_rng(42)
 
 n = 1000
 
+# Distance to nearest obstacle
 distance = rng.integers(1, 11, size=n)
 
-# Actual number of neighboring cells:
-# 3 for corners, 5 for edges, 8 for middle cells
-neighbor_counts = rng.choice([3, 5, 8], size=n)
+# Four-direction movement:
+# 2 neighbors for corners
+# 3 neighbors for edges
+# 4 neighbors for middle cells
+neighbor_counts = rng.choice([2, 3, 4], size=n)
 
+# Generate obstacle counts based on available neighbors
 obstacle_counts = np.array([
     rng.integers(0, count + 1)
     for count in neighbor_counts
 ])
 
+# Obstacle density
 density = obstacle_counts / neighbor_counts
 
+# Synthetic congestion level
 congestion = rng.uniform(0, 1, size=n)
 
+# Add small random noise
 noise = rng.normal(0, 0.08, size=n)
 
+# Calculate traversal cost
 traversal_cost = (
     1
     + (5 / distance)
@@ -48,7 +56,7 @@ traversal_cost = (
 traversal_cost = np.maximum(traversal_cost, 0.1)
 
 
-# Create and save dataset
+# Create dataset
 data = pd.DataFrame({
     "distance_to_obstacle": distance,
     "obstacle_density": density,
