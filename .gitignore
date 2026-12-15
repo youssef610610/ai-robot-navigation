@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+PROGRESS.md
+PROJECT_GUIDE.md
+AGENTS.md
+yolo11n.pt
+*.pt
